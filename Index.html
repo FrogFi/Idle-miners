@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>IDLE MINER</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101923;color:white;
+ font-family:Arial,sans-serif;padding:15px;
+ padding-bottom:35px;
+}
+header{text-align:center;margin:10px 0 20px}
+h1{color:#f6c453;margin:0;font-size:29px}
+.sub{color:#9eafc0;font-size:12px;margin-top:5px}
+.balances{display:flex;gap:10px}
+.balance{
+ flex:1;background:#202e3c;border-radius:14px;
+ padding:13px;text-align:center;
+}
+.balance strong{font-size:21px;display:block}
+.gold{color:#f6c453}
+.blue{color:#54c4ff}
+.mine{
+ margin-top:15px;background:linear-gradient(160deg,#34495e,#182633);
+ border-radius:18px;padding:20px 12px;text-align:center;
+ border:1px solid #43576b;
+}
+.mine h2{margin:0 0 10px;color:#f6c453}
+.scene{font-size:70px;margin:10px}
+.stats{color:#c1d0dd;font-size:13px;line-height:1.8}
+.section{margin-top:17px}
+.section h3{color:#f6c453;margin-bottom:10px}
+.upgrade{
+ background:#202e3c;border-radius:14px;padding:14px;
+ margin-bottom:10px;display:flex;align-items:center;
+ justify-content:space-between;gap:10px;
+}
+.info{flex:1}
+.info b{display:block;margin-bottom:5px}
+.info small{color:#a8b7c5}
+button{
+ border:0;border-radius:10px;padding:12px 14px;
+ background:#e6a933;color:#18202a;font-weight:bold;
+ font-size:13px;cursor:pointer;
+}
+button:disabled{background:#52606c;color:#b9c2ca}
+.mainbtn{width:100%;font-size:16px;margin-top:12px}
+.notice{text-align:center;color:#8999a8;font-size:11px;margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>⛏ IDLE MINER</h1>
+<div class="sub">ПОСТРОЙ СВОЮ ШАХТЁРСКУЮ ИМПЕРИЮ</div>
+</header>
+
+<div class="balances">
+ <div class="balance">
+  <strong class="gold" id="coins">1000</strong>
+  <small>🪙 Монеты</small>
+ </div>
+ <div class="balance">
+  <strong class="blue" id="diamonds">10</strong>
+  <small>💎 Алмазы</small>
+ </div>
+</div>
+
+<div class="mine">
+ <h2>ШАХТА №1</h2>
+ <div class="scene">⛏️</div>
+ <div class="stats">
+  Уровень шахты: <b id="level">1</b><br>
+  Рабочие: <b id="workers">1</b><br>
+  Добыча: <b id="income">1</b> руды/сек
+ </div>
+ <button class="mainbtn" onclick="upgradeMine()">
+  ⬆️ УЛУЧШИТЬ ШАХТУ
+ </button>
+ <div class="stats" id="mineCost">Стоимость: 200 монет</div>
+</div>
+
+<div class="section">
+<h3>👷 РАБОЧИЕ</h3>
+<div class="upgrade">
+ <div class="info">
+  <b>Нанять рабочего</b>
+  <small>Увеличивает добычу на 1 руду/сек</small>
+ </div>
+ <button onclick="buyWorker()" id="workerButton">
+  Купить: 100
+ </button>
+</div>
+</div>
+
+<div class="section">
+<h3>🏗️ ПРОИЗВОДСТВО</h3>
+<div class="upgrade">
+ <div class="info">
+  <b>Скорость добычи</b>
+  <small>Улучшай свою шахту</small>
+ </div>
+ <div style="color:#f6c453;font-weight:bold">×<span id="multiplier">1</span></div>
+</div>
+</div>
+
+<div class="section">
+<h3>💎 ПРЕМИАЛЬНАЯ ВАЛЮТА</h3>
+<div class="upgrade">
+ <div class="info">
+  <b>Алмазы</b>
+  <small>Редкая игровая валюта</small>
+ </div>
+ <b class="blue">💎 <span id="diamondCount">10</span></b>
+</div>
+<div class="upgrade">
+ <div class="info">
+  <b>TON</b>
+  <small>Интеграция появится в следующих версиях</small>
+ </div>
+ <b class="blue">◆ TON</b>
+</div>
+</div>
+
+<div class="notice">
+ IDLE MINER V1 • ТВОЯ ШАХТА РАБОТАЕТ ДАЖЕ ОФЛАЙН
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+let game = JSON.parse(localStorage.getItem("idleMiner")) || {
+ coins:1000,
+ diamonds:10,
+ workers:1,
+ level:1,
+ last:Date.now()
+};
+
+function production(){
+ return game.workers * game.level;
+}
+
+function save(){
+ game.last=Date.now();
+ localStorage.setItem("idleMiner",JSON.stringify(game));
+}
+
+function render(){
+ document.getElementById("coins").textContent=Math.floor(game.coins);
+ document.getElementById("diamonds").textContent=game.diamonds;
+ document.getElementById("diamondCount").textContent=game.diamonds;
+ document.getElementById("workers").textContent=game.workers;
+ document.getElementById("level").textContent=game.level;
+ document.getElementById("income").textContent=production();
+ document.getElementById("multiplier").textContent=game.level;
+ document.getElementById("mineCost").textContent=
+  "Стоимость: "+(200*game.level)+" монет";
+ document.getElementById("workerButton").textContent=
+  "Купить: "+(100*game.workers);
+ document.getElementById("workerButton").disabled=
+  game.coins<100*game.workers;
+}
+
+function buyWorker(){
+ let cost=100*game.workers;
+ if(game.coins<cost)return;
+ game.coins-=cost;
+ game.workers++;
+ save();render();
+}
+
+function upgradeMine(){
+ let cost=200*game.level;
+ if(game.coins<cost)return;
+ game.coins-=cost;
+ game.level++;
+ save();render();
+}
+
+let elapsed=Math.min(
+ 86400,
+ Math.max(0,(Date.now()-game.last)/1000)
+);
+game.coins+=elapsed*production();
+game.last=Date.now();
+save();
+render();
+
+setInterval(()=>{
+ game.coins+=production();
+ save();render();
+},1000);
+</script>
+</body>
+</html>

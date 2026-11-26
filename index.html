@@ -3,53 +3,81 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>IDLE MINER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#101923;color:white;
- font-family:Arial,sans-serif;padding:15px;
- padding-bottom:35px;
+ margin:0;padding:15px 14px 35px;
+ background:#101923;color:#fff;
+ font-family:Arial,sans-serif;
 }
-header{text-align:center;margin:10px 0 20px}
-h1{color:#f6c453;margin:0;font-size:29px}
-.sub{color:#9eafc0;font-size:12px;margin-top:5px}
+header{text-align:center;padding:15px 0 20px}
+h1{color:#f6c453;font-size:30px;margin:0}
+.sub{color:#9eafc0;font-size:11px;margin-top:7px}
 .balances{display:flex;gap:10px}
 .balance{
- flex:1;background:#202e3c;border-radius:14px;
- padding:13px;text-align:center;
+ flex:1;background:#202e3c;
+ border-radius:15px;padding:14px;text-align:center
 }
-.balance strong{font-size:21px;display:block}
-.gold{color:#f6c453}
-.blue{color:#54c4ff}
+.balance strong{font-size:23px;display:block;margin-bottom:5px}
+.gold{color:#f6c453}.blue{color:#54c4ff}
+.panel{
+ background:#202e3c;border-radius:16px;
+ padding:16px;margin-top:16px
+}
+.panel h2{color:#f6c453;font-size:19px;margin:0 0 14px}
 .mine{
- margin-top:15px;background:linear-gradient(160deg,#34495e,#182633);
- border-radius:18px;padding:20px 12px;text-align:center;
- border:1px solid #43576b;
+ background:linear-gradient(160deg,#344b60,#182735);
+ border:1px solid #50677a;border-radius:19px;
+ padding:18px 13px;margin-top:18px;text-align:center
 }
-.mine h2{margin:0 0 10px;color:#f6c453}
-.scene{font-size:70px;margin:10px}
-.stats{color:#c1d0dd;font-size:13px;line-height:1.8}
-.section{margin-top:17px}
-.section h3{color:#f6c453;margin-bottom:10px}
+.mine h2{color:#f6c453;font-size:23px}
+.floor{
+ background:#263b4d;border-radius:12px;
+ padding:12px;margin:10px 0
+}
+.floor-icon{font-size:43px}
+.stats{color:#bdcbd7;font-size:13px;line-height:1.8}
+button{
+ border:0;border-radius:11px;padding:12px;
+ background:#e8ad37;color:#182330;
+ font-weight:bold;font-size:13px;
+ cursor:pointer
+}
+button:disabled{opacity:.4}
+.mainbtn{width:100%;margin-top:12px;font-size:15px}
 .upgrade{
- background:#202e3c;border-radius:14px;padding:14px;
- margin-bottom:10px;display:flex;align-items:center;
+ display:flex;align-items:center;
  justify-content:space-between;gap:10px;
+ background:#263846;border-radius:13px;
+ padding:13px;margin-top:10px
 }
 .info{flex:1}
-.info b{display:block;margin-bottom:5px}
-.info small{color:#a8b7c5}
-button{
- border:0;border-radius:10px;padding:12px 14px;
- background:#e6a933;color:#18202a;font-weight:bold;
- font-size:13px;cursor:pointer;
+.info b{display:block;font-size:15px}
+.info small{display:block;color:#aab9c7;margin-top:5px;font-size:12px}
+.section-title{color:#f6c453;font-size:19px;margin:23px 0 10px}
+.progress{
+ height:9px;background:#111e29;
+ border-radius:10px;overflow:hidden;margin-top:9px
 }
-button:disabled{background:#52606c;color:#b9c2ca}
-.mainbtn{width:100%;font-size:16px;margin-top:12px}
-.notice{text-align:center;color:#8999a8;font-size:11px;margin-top:20px}
+.progress div{height:100%;background:#e8ad37;width:0%}
+.resources{
+ display:grid;grid-template-columns:1fr 1fr;gap:9px
+}
+.resource{
+ background:#263846;border-radius:12px;
+ padding:12px;text-align:center
+}
+.resource b{display:block;margin-top:5px;font-size:17px}
+.muted{color:#9eafc0;font-size:12px}
+.event{
+ background:linear-gradient(110deg,#58442b,#263846);
+ border:1px solid #876a35;border-radius:15px;
+ padding:16px;margin-top:15px
+}
+.footer{text-align:center;color:#8191a0;font-size:11px;margin-top:25px}
 </style>
 </head>
 <body>
@@ -60,111 +88,161 @@ button:disabled{background:#52606c;color:#b9c2ca}
 
 <div class="balances">
  <div class="balance">
-  <strong class="gold" id="coins">1000</strong>
-  <small>🪙 Монеты</small>
+  <strong class="gold" id="coins">0</strong>🪙 Монеты
  </div>
  <div class="balance">
-  <strong class="blue" id="diamonds">10</strong>
-  <small>💎 Алмазы</small>
+  <strong class="blue" id="diamonds">0</strong>💎 Алмазы
  </div>
 </div>
 
 <div class="mine">
- <h2>ШАХТА №1</h2>
- <div class="scene">⛏️</div>
- <div class="stats">
-  Уровень шахты: <b id="level">1</b><br>
-  Рабочие: <b id="workers">1</b><br>
-  Добыча: <b id="income">1</b> руды/сек
+ <h2>🏔️ ЗОЛОТАЯ ШАХТА</h2>
+ <div class="floor">
+  <div class="floor-icon">👷‍♂️⛏️</div>
+  <b>ШАХТЁРСКИЙ УРОВЕНЬ 1</b>
+  <div class="stats">
+   Уровень: <b id="level">1</b><br>
+   Рабочие: <b id="workers">1</b><br>
+   Добыча: <b id="production">1</b> руды/сек
+  </div>
+  <button class="mainbtn" onclick="upgradeMine()">
+   ⬆️ УЛУЧШИТЬ ШАХТУ
+  </button>
+  <div class="muted" id="mineCost"></div>
  </div>
- <button class="mainbtn" onclick="upgradeMine()">
-  ⬆️ УЛУЧШИТЬ ШАХТУ
- </button>
- <div class="stats" id="mineCost">Стоимость: 200 монет</div>
+
+ <div class="stats">
+  Добытая руда: <b id="ore">0</b>
+ </div>
+ <div class="progress"><div id="oreBar"></div></div>
 </div>
 
-<div class="section">
-<h3>👷 РАБОЧИЕ</h3>
+<div class="section-title">👷 РАБОЧИЕ</div>
 <div class="upgrade">
  <div class="info">
   <b>Нанять рабочего</b>
-  <small>Увеличивает добычу на 1 руду/сек</small>
+  <small>+1 руда в секунду</small>
+  <small id="workerCount"></small>
  </div>
- <button onclick="buyWorker()" id="workerButton">
-  Купить: 100
- </button>
-</div>
+ <button id="workerButton" onclick="buyWorker()">Купить</button>
 </div>
 
-<div class="section">
-<h3>🏗️ ПРОИЗВОДСТВО</h3>
-<div class="upgrade">
- <div class="info">
-  <b>Скорость добычи</b>
-  <small>Улучшай свою шахту</small>
+<div class="section-title">🏗️ ЛИФТ</div>
+<div class="panel">
+ <div style="font-size:45px;text-align:center">🛗</div>
+ <div class="stats" style="text-align:center">
+  Пропускная способность:
+  <b id="liftRate">5</b> руды/сек
  </div>
- <div style="color:#f6c453;font-weight:bold">×<span id="multiplier">1</span></div>
-</div>
+ <div class="progress"><div id="liftBar"></div></div>
+ <div class="upgrade">
+  <div class="info">
+   <b>Улучшить лифт</b>
+   <small>Увеличивает перевозку руды</small>
+   <small id="liftLevel"></small>
+  </div>
+  <button onclick="upgradeLift()" id="liftButton">Улучшить</button>
+ </div>
 </div>
 
-<div class="section">
-<h3>💎 ПРЕМИАЛЬНАЯ ВАЛЮТА</h3>
+<div class="section-title">📦 СКЛАД</div>
+<div class="panel">
+ <div style="font-size:45px;text-align:center">🏭</div>
+ <div class="stats" style="text-align:center">
+  Запас склада: <b id="stock">0</b><br>
+  Вместимость: <b id="capacity">100</b><br>
+  Продажа: <b id="saleRate">5</b> руды/сек
+ </div>
+ <div class="progress"><div id="stockBar"></div></div>
+ <div class="upgrade">
+  <div class="info">
+   <b>Улучшить склад</b>
+   <small>Увеличивает скорость продажи и вместимость</small>
+   <small id="warehouseLevel"></small>
+  </div>
+  <button onclick="upgradeWarehouse()" id="warehouseButton">Улучшить</button>
+ </div>
+</div>
+
+<div class="section-title">💰 РЕСУРСЫ</div>
+<div class="resources">
+ <div class="resource">
+  🪨 Уголь
+  <b id="coal">0</b>
+ </div>
+ <div class="resource">
+  🥇 Золото
+  <b id="gold">0</b>
+ </div>
+</div>
+
+<div class="event">
+ <b>🎉 СОБЫТИЕ НЕДЕЛИ</b>
+ <p class="muted">Скоро здесь появятся временные шахты и уникальные награды!</p>
+</div>
+
+<div class="section-title">💎 ПРЕМИАЛЬНАЯ ВАЛЮТА</div>
 <div class="upgrade">
  <div class="info">
   <b>Алмазы</b>
   <small>Редкая игровая валюта</small>
  </div>
- <b class="blue">💎 <span id="diamondCount">10</span></b>
+ <b class="blue" id="diamondDisplay">10</b>
 </div>
 <div class="upgrade">
  <div class="info">
   <b>TON</b>
-  <small>Интеграция появится в следующих версиях</small>
+  <small>Подключение в будущей версии</small>
  </div>
  <b class="blue">◆ TON</b>
 </div>
-</div>
 
-<div class="notice">
- IDLE MINER V1 • ТВОЯ ШАХТА РАБОТАЕТ ДАЖЕ ОФЛАЙН
-</div>
+<div class="footer">IDLE MINER V2 • ТВОЯ ШАХТА РАБОТАЕТ</div>
 
 <script>
-const tg = window.Telegram?.WebApp;
+const tg=window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
 
-let game = JSON.parse(localStorage.getItem("idleMiner")) || {
- coins:1000,
- diamonds:10,
- workers:1,
- level:1,
- last:Date.now()
+const KEY="idleMiner";
+
+let old={coins:1000,diamonds:10,workers:1,level:1,last:Date.now()};
+try{
+ old={...old,...JSON.parse(localStorage.getItem(KEY)||"{}")};
+}catch(e){}
+
+let game={
+ coins:Math.max(0,Number(old.coins)||0),
+ diamonds:Math.max(0,Number(old.diamonds)||0),
+ workers:Math.max(1,Number(old.workers)||1),
+ level:Math.max(1,Number(old.level)||1),
+ ore:Math.max(0,Number(old.ore)||0),
+ stock:Math.max(0,Number(old.stock)||0),
+ lift:Math.max(1,Number(old.lift)||1),
+ warehouse:Math.max(1,Number(old.warehouse)||1),
+ coal:Math.max(0,Number(old.coal)||0),
+ gold:Math.max(0,Number(old.gold)||0),
+ last:Number(old.last)||Date.now()
 };
 
-function production(){
- return game.workers * game.level;
+const production=()=>game.workers*game.level;
+const liftRate=()=>game.lift*5;
+const capacity=()=>game.warehouse*100;
+const saleRate=()=>game.warehouse*5;
+
+function simulate(seconds){
+ let p=production();
+ let transport=Math.min(p,liftRate());
+ let sold=Math.min(transport,saleRate());
+ game.coins+=sold*seconds;
+ game.coal+=sold*seconds;
+ game.ore=Math.min(100000,game.ore+(p-transport)*seconds);
+ game.stock=Math.min(capacity(),game.stock+(transport-sold)*seconds);
 }
 
 function save(){
  game.last=Date.now();
- localStorage.setItem("idleMiner",JSON.stringify(game));
-}
-
-function render(){
- document.getElementById("coins").textContent=Math.floor(game.coins);
- document.getElementById("diamonds").textContent=game.diamonds;
- document.getElementById("diamondCount").textContent=game.diamonds;
- document.getElementById("workers").textContent=game.workers;
- document.getElementById("level").textContent=game.level;
- document.getElementById("income").textContent=production();
- document.getElementById("multiplier").textContent=game.level;
- document.getElementById("mineCost").textContent=
-  "Стоимость: "+(200*game.level)+" монет";
- document.getElementById("workerButton").textContent=
-  "Купить: "+(100*game.workers);
- document.getElementById("workerButton").disabled=
-  game.coins<100*game.workers;
+ localStorage.setItem(KEY,JSON.stringify(game));
 }
 
 function buyWorker(){
@@ -172,7 +250,7 @@ function buyWorker(){
  if(game.coins<cost)return;
  game.coins-=cost;
  game.workers++;
- save();render();
+ update();
 }
 
 function upgradeMine(){
@@ -180,22 +258,88 @@ function upgradeMine(){
  if(game.coins<cost)return;
  game.coins-=cost;
  game.level++;
- save();render();
+ update();
 }
 
-let elapsed=Math.min(
- 86400,
- Math.max(0,(Date.now()-game.last)/1000)
-);
-game.coins+=elapsed*production();
-game.last=Date.now();
+function upgradeLift(){
+ let cost=300*game.lift;
+ if(game.coins<cost)return;
+ game.coins-=cost;
+ game.lift++;
+ update();
+}
+
+function upgradeWarehouse(){
+ let cost=400*game.warehouse;
+ if(game.coins<cost)return;
+ game.coins-=cost;
+ game.warehouse++;
+ update();
+}
+
+function fmt(n){
+ return Math.floor(n).toLocaleString("ru-RU");
+}
+
+function update(){
+ document.getElementById("coins").textContent=fmt(game.coins);
+ document.getElementById("diamonds").textContent=fmt(game.diamonds);
+ document.getElementById("diamondDisplay").textContent=fmt(game.diamonds);
+ document.getElementById("level").textContent=game.level;
+ document.getElementById("workers").textContent=game.workers;
+ document.getElementById("production").textContent=fmt(production());
+ document.getElementById("ore").textContent=fmt(game.ore);
+ document.getElementById("mineCost").textContent=
+  "Стоимость улучшения: "+fmt(200*game.level)+" монет";
+ document.getElementById("workerCount").textContent=
+  "Сейчас рабочих: "+game.workers;
+ document.getElementById("workerButton").textContent=
+  "Купить: "+fmt(100*game.workers);
+ document.getElementById("workerButton").disabled=
+  game.coins<100*game.workers;
+
+ document.getElementById("liftRate").textContent=fmt(liftRate());
+ document.getElementById("liftLevel").textContent="Уровень: "+game.lift;
+ document.getElementById("liftButton").textContent=
+  "Улучшить: "+fmt(300*game.lift);
+ document.getElementById("liftButton").disabled=
+  game.coins<300*game.lift;
+
+ document.getElementById("stock").textContent=fmt(game.stock);
+ document.getElementById("capacity").textContent=fmt(capacity());
+ document.getElementById("saleRate").textContent=fmt(saleRate());
+ document.getElementById("warehouseLevel").textContent=
+  "Уровень: "+game.warehouse;
+ document.getElementById("warehouseButton").textContent=
+  "Улучшить: "+fmt(400*game.warehouse);
+ document.getElementById("warehouseButton").disabled=
+  game.coins<400*game.warehouse;
+
+ document.getElementById("coal").textContent=fmt(game.coal);
+ document.getElementById("gold").textContent=fmt(game.gold);
+
+ document.getElementById("oreBar").style.width=
+  Math.min(100,game.ore/1000*100)+"%";
+ document.getElementById("liftBar").style.width=
+  Math.min(100,liftRate()/Math.max(1,production())*100)+"%";
+ document.getElementById("stockBar").style.width=
+  Math.min(100,game.stock/capacity()*100)+"%";
+}
+
+let offline=Math.min(28800,Math.max(0,(Date.now()-game.last)/1000));
+if(offline>1)simulate(offline);
+update();
 save();
-render();
 
 setInterval(()=>{
- game.coins+=production();
- save();render();
+ simulate(1);
+ update();
+ save();
 },1000);
+
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)save();
+});
 </script>
 </body>
 </html>
